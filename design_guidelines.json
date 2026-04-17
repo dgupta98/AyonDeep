@@ -1,0 +1,126 @@
+{
+  "project": "Business Health Dashboard for Contrarian Thinking",
+  "target_audience": "Mike, 47, owner of a regional HVAC company in Phoenix (~$1.8M annual revenue, 11 employees). Not finance-savvy, values clarity and speed.",
+  "theme": "light",
+  "archetype": "Swiss & High-Contrast / Old Money Tech hybrid",
+  "design_principles": [
+    "Clarity and Speed: 15-second comprehension, no gamification.",
+    "Credibility: Editorial serif headings, clean sans body, calm neutral palette.",
+    "Restraint: No tables, no stock photos, no illustrations, no flashy gradients. ONE warm accent color.",
+    "Focus: Desktop-first 1440px layout with a clear visual hierarchy."
+  ],
+  "colors": {
+    "background": "#FAFAFA",
+    "surface": "#FFFFFF",
+    "border": "#E5E7EB",
+    "text_primary": "#111827",
+    "text_secondary": "#4B5563",
+    "text_tertiary": "#9CA3AF",
+    "accent_primary": "#D97706",
+    "accent_hover": "#B45309",
+    "accent_light": "#FEF3C7",
+    "status_strong": "#111827",
+    "status_watch": "#D97706",
+    "status_stable": "#4B5563"
+  },
+  "typography": {
+    "heading_family": "Playfair Display, serif",
+    "body_family": "Inter, sans-serif",
+    "h1": "text-4xl md:text-5xl font-normal tracking-tight text-gray-900 font-serif",
+    "h2": "text-2xl md:text-3xl font-normal tracking-tight text-gray-900 font-serif",
+    "h3": "text-xl font-medium tracking-tight text-gray-900 font-serif",
+    "body": "text-base text-gray-600 font-sans leading-relaxed",
+    "label": "text-xs font-semibold tracking-[0.15em] uppercase text-gray-500 font-sans",
+    "metric_value": "text-4xl font-light tracking-tight text-gray-900 font-sans"
+  },
+  "layout_and_spacing": {
+    "container": "max-w-[1440px] mx-auto px-8 py-12",
+    "dashboard_grid": "grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-6",
+    "card_padding": "p-6 md:p-8",
+    "border_radius": "rounded-none md:rounded-sm",
+    "general": "Generous, breathable. Use optical alignment."
+  },
+  "components_strategy": {
+    "cards": "Minimalist. bg-white, 1px solid border-gray-200, no drop shadows. Flat, crisp, paper-like.",
+    "buttons": "Primary: bg-amber-600 text-white hover:bg-amber-700. Secondary: bg-transparent border border-gray-300 text-gray-700 hover:bg-gray-50.",
+    "sheet": "Right-side shadcn Sheet (w-[440px]). Clean white background, solid black/20 overlay (no blur).",
+    "sliders": "shadcn Slider. Track: gray-200, Range: amber-600, Thumb: white with amber-600 border.",
+    "tabs": "shadcn Tabs. Clean underline or minimalist text styles, avoiding heavy pill shapes.",
+    "charts": "recharts. Minimal grid lines (horizontal only, dashed, light gray). Monospaced or sans-serif axis labels. Line charts use gray/black lines with amber highlights."
+  },
+  "screens": [
+    {
+      "id": "1",
+      "name": "Input/Upload",
+      "description": "Clean, trustworthy entry point.",
+      "elements": [
+        "Editorial Header: 'Let's assess your business health.'",
+        "shadcn Tabs: 'Upload CSV', 'Paste P&L', 'Quick Estimate'",
+        "Upload Area: Large dashed border dropzone, minimal gray icons",
+        "Quick Estimate: 5 clean input fields (shadcn Input) stacked vertically",
+        "Microstate: 'Parsing financial data...' with a refined text-based loader"
+      ]
+    },
+    {
+      "id": "2",
+      "name": "Health Score Reveal",
+      "description": "High-impact, calm reveal.",
+      "elements": [
+        "Dominant Animated Ring: Large central circle. Track is gray-100, fill is amber-600. Counts up 0 -> 67.",
+        "Score Number: Massive, sans-serif light (e.g., text-6xl+).",
+        "Interpretation Headline: Serif, 'Healthy, but too owner-dependent'.",
+        "4 Driver Chips: Minimalist inline flex containers with subtle gray borders. e.g., 'Revenue trend: Strong'."
+      ]
+    },
+    {
+      "id": "3",
+      "name": "Metrics Dashboard",
+      "description": "5 cards, no tables. Dense but breathable.",
+      "elements": [
+        "Sticky Summary Bar: Top bar containing the score badge (67), interpretation, and an 'Adjust levers' primary CTA (amber).",
+        "Top Drivers Strip: Horizontal row of text elements highlighting key focus areas.",
+        "Grid Layout: 5 Cards (Revenue trend [line chart], Gross margin [36%], Owner SDE [$312k], Growth [+8%], 12-mo outlook [71/100]).",
+        "Card Content: Label (uppercase), Metric Value, Status Badge (subtle background, dark text), and Recharts sparkline/chart if applicable."
+      ]
+    },
+    {
+      "id": "4",
+      "name": "Dashboard + Assumptions Panel",
+      "description": "Interactive scenario planning.",
+      "elements": [
+        "Base Dashboard: Remains static behind the sheet.",
+        "shadcn Sheet: Slides in from right (440px wide).",
+        "Sheet Header: 'Projected Score', showing Current vs Projected.",
+        "Scenario Tabs: 'Current', 'Growth plan', 'Exit plan'.",
+        "Lever Cards (3): Owner salary, Growth rate, Operating cost ratio.",
+        "Controls: shadcn Sliders with numeric input fields alongside + impact pill.",
+        "Sticky Action Bar: 'Reset' and 'Apply' buttons at the bottom of the sheet."
+      ]
+    }
+  ],
+  "motion_and_interactions": {
+    "score_reveal": "Duration 2000ms. Count-up 0->67 with ring fill animation.",
+    "dashboard_load": "Staggered fades for the 5 metric cards.",
+    "sheet_toggle": "Smooth slide-in from right for the assumptions panel.",
+    "metric_update": "Soft metric delta animations (numbers tick up/down) when sliders are moved.",
+    "slider_feedback": "Immediate UI response on drag."
+  },
+  "testing_attributes": {
+    "upload_tab": "data-testid='upload-tab'",
+    "paste_tab": "data-testid='paste-tab'",
+    "estimate_tab": "data-testid='estimate-tab'",
+    "submit_button": "data-testid='submit-data-btn'",
+    "health_score": "data-testid='health-score-value'",
+    "adjust_levers_btn": "data-testid='adjust-levers-btn'",
+    "assumptions_sheet": "data-testid='assumptions-sheet'",
+    "owner_salary_slider": "data-testid='owner-salary-slider'",
+    "growth_rate_slider": "data-testid='growth-rate-slider'",
+    "operating_cost_slider": "data-testid='operating-cost-slider'",
+    "apply_btn": "data-testid='apply-btn'",
+    "reset_btn": "data-testid='reset-btn'"
+  },
+  "media": {
+    "instructions": "NO STOCK PHOTOS, NO ILLUSTRATIONS. Rely entirely on typography, spacing, and data visualization for visual interest.",
+    "image_urls": []
+  }
+}
