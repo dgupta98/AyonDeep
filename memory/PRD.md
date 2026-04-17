@@ -85,10 +85,20 @@ no gamification.
 - projectedGrossMargin = round(36 + (59-costRatio)*0.6)
 - projectedSDE = round(312000 + (180000-ownerSalary) + (59-costRatio)*8000)
 
-## Testing Outcome (iteration 1)
-- 17 scenarios tested, 95% success rate
-- All 4 screens, transitions, tabs, sliders, scenarios, reset, apply, card-to-lever navigation PASS
-- Minor lever input clamping issue — FIXED after test (draft buffer on type, commit on blur/Enter)
+## Testing Outcome
+- **Iteration 1 (initial build):** 17 scenarios, 95% success; minor lever-input clamping fixed after test (draft buffer on type, commit on blur/Enter)
+- **Iteration 2 (refinement pass per Figma-Make prompt):** 17 scenarios, **100% success**. Verified: inline rail without overlay, dashboard compresses via `pr-[360px]`, button rename, no Apply button, live updates, chart refinements (vertical grid, 6-year bars, SDE peer band, SDE tooltip)
+
+## Refinement Pass (2026-02-17, v2)
+Per attached Figma-Make prompt, the following were applied while preserving the overall dashboard layout:
+- **Integrated simulator rail** — replaced shadcn Sheet (which had a dark backdrop) with a `<aside>` slide-in rail at 360px, warm off-white `#FBF8F1`, no overlay. Dashboard compresses via `pr-[360px]` with smooth 500ms transition.
+- **Button rename** — "Adjust levers" → "Test scenarios"; toggles to "Close simulator" when open.
+- **No Apply button** — only "Reset to baseline" remains. Changes are live on every slider move.
+- **Score reveal secondary link** — "Try different assumptions" → "Test scenarios".
+- **Revenue chart** — added faint vertical month grid lines; crisper, slightly thicker orange line; warmer peach/amber gradient fill.
+- **SDE card** — rebuilt benchmark visualization: light track, highlighted peer band $200–350k (ochre-100 with ring), bolder 16px marker, endpoint labels $0 and $500k.
+- **Growth card** — replaced 2-bar comparison with a 6-year mini bar chart (2020–2025 muted gray, 2026 projected year highlighted ochre).
+- **SDE tooltip** — added shadcn Tooltip explaining Seller's Discretionary Earnings.
 
 ## Prioritized Backlog
 ### P1 (nice-to-have polish)
