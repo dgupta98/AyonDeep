@@ -1,5 +1,4 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { Sheet, SheetContent } from "@/components/ui/sheet";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Slider } from "@/components/ui/slider";
 import { Input } from "@/components/ui/input";
@@ -9,12 +8,11 @@ import { projectedScore, projectedOutlook } from "@/lib/scoreLogic";
 import {
     X,
     RotateCcw,
-    Check,
     TrendingUp,
     TrendingDown,
     Percent,
     User,
-    Briefcase,
+    Info,
 } from "lucide-react";
 
 const LEVER_DEFS = [
@@ -22,7 +20,6 @@ const LEVER_DEFS = [
         key: "ownerSalary",
         label: "Owner salary",
         helper: "Normalize what the business pays you",
-        why: "Buyers value a business that doesn't bleed when you leave.",
         icon: User,
         min: 100000,
         max: 250000,
@@ -34,7 +31,6 @@ const LEVER_DEFS = [
         key: "growthRate",
         label: "Growth rate",
         helper: "Model a slower or faster next 12 months",
-        why: "Faster growth lifts both score and valuation.",
         icon: TrendingUp,
         min: -5,
         max: 20,
@@ -46,7 +42,6 @@ const LEVER_DEFS = [
         key: "costRatio",
         label: "Operating cost ratio",
         helper: "See what leaner overhead does to health",
-        why: "Each point of cost you trim lifts margin directly.",
         icon: Percent,
         min: 45,
         max: 70,
@@ -59,8 +54,7 @@ const LEVER_DEFS = [
 function LeverCard({ def, value, onChange, highlighted, delta }) {
     const Icon = def.icon;
     const [focused, setFocused] = useState(false);
-    const [draft, setDraft] = useState(null); // raw text while editing
-    const pct = ((value - def.min) / (def.max - def.min)) * 100;
+    const [draft, setDraft] = useState(null);
 
     const displayed =
         draft !== null
@@ -81,23 +75,23 @@ function LeverCard({ def, value, onChange, highlighted, delta }) {
 
     return (
         <div
-            className={`group rounded-xl border bg-white p-5 transition-all ${
+            className={`group rounded-xl border bg-white p-4 transition-all ${
                 highlighted || focused
                     ? "border-ochre-400 shadow-[0_0_0_3px_rgba(217,119,6,0.12)]"
                     : "border-neutral-200"
             }`}
             data-testid={`lever-${def.key}`}
         >
-            <div className="flex items-start justify-between gap-3">
-                <div className="flex items-start gap-3">
-                    <div className="mt-0.5 flex h-8 w-8 items-center justify-center rounded-md bg-neutral-100 text-neutral-700">
-                        <Icon className="h-4 w-4" />
+            <div className="flex items-start justify-between gap-2">
+                <div className="flex items-start gap-2.5">
+                    <div className="mt-0.5 flex h-7 w-7 items-center justify-center rounded-md bg-neutral-100 text-neutral-700">
+                        <Icon className="h-3.5 w-3.5" />
                     </div>
                     <div>
-                        <div className="font-serif text-[15px] text-neutral-900">
+                        <div className="font-serif text-[14px] leading-tight text-neutral-900">
                             {def.label}
                         </div>
-                        <div className="mt-0.5 text-[12px] leading-snug text-neutral-500">
+                        <div className="mt-0.5 text-[11px] leading-snug text-neutral-500">
                             {def.helper}
                         </div>
                     </div>
@@ -105,30 +99,30 @@ function LeverCard({ def, value, onChange, highlighted, delta }) {
 
                 {delta !== 0 && delta !== undefined && (
                     <span
-                        className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium ${
+                        className={`inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 text-[10px] font-medium ${
                             delta > 0
                                 ? "bg-emerald-50 text-emerald-700"
                                 : "bg-ochre-50 text-ochre-800"
                         }`}
                     >
                         {delta > 0 ? (
-                            <TrendingUp className="h-3 w-3" />
+                            <TrendingUp className="h-2.5 w-2.5" />
                         ) : (
-                            <TrendingDown className="h-3 w-3" />
+                            <TrendingDown className="h-2.5 w-2.5" />
                         )}
                         {delta > 0 ? "+" : ""}
-                        {delta} pts
+                        {delta}
                     </span>
                 )}
             </div>
 
-            <div className="mt-5 flex items-end justify-between">
-                <div className="font-mono text-[13px] text-neutral-500 tabular">
-                    {def.format(def.min)} — {def.format(def.max)}
+            <div className="mt-4 flex items-center justify-between">
+                <div className="font-mono text-[11px] text-neutral-400 tabular">
+                    {def.format(def.min)} – {def.format(def.max)}
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-1">
                     {def.unit === "$" && (
-                        <span className="text-neutral-400">$</span>
+                        <span className="text-xs text-neutral-400">$</span>
                     )}
                     <Input
                         value={displayed}
@@ -139,38 +133,31 @@ function LeverCard({ def, value, onChange, highlighted, delta }) {
                             commitDraft();
                         }}
                         onKeyDown={(e) => {
-                            if (e.key === "Enter") {
-                                e.currentTarget.blur();
-                            }
+                            if (e.key === "Enter") e.currentTarget.blur();
                         }}
-                        className="h-8 w-24 rounded-md border-neutral-200 text-right text-sm tabular focus-visible:ring-ochre-600"
+                        className="h-7 w-20 rounded-md border-neutral-200 text-right text-[13px] tabular focus-visible:ring-ochre-600"
                         data-testid={`lever-${def.key}-input`}
                     />
-                    {def.unit === "%" && <span className="text-neutral-400">%</span>}
+                    {def.unit === "%" && (
+                        <span className="text-xs text-neutral-400">%</span>
+                    )}
                 </div>
             </div>
 
-            <div className="mt-4">
+            <div className="mt-3">
                 <Slider
                     value={[value]}
                     min={def.min}
                     max={def.max}
                     step={def.step}
                     onValueChange={(v) => onChange(v[0])}
-                    className="[&_[role=slider]]:h-5 [&_[role=slider]]:w-5 [&_[role=slider]]:border-2 [&_[role=slider]]:border-ochre-600 [&_[role=slider]]:bg-white [&_[role=slider]]:shadow [&_span:first-child]:h-1.5 [&_span:first-child]:bg-neutral-200 [&_span:first-child_span]:bg-ochre-600"
+                    className="[&_[role=slider]]:h-4 [&_[role=slider]]:w-4 [&_[role=slider]]:border-2 [&_[role=slider]]:border-ochre-600 [&_[role=slider]]:bg-white [&_[role=slider]]:shadow [&_span:first-child]:h-1.5 [&_span:first-child]:bg-neutral-200 [&_span:first-child_span]:bg-ochre-600"
                     data-testid={`${def.key}-slider`}
                 />
-                <div className="mt-2 flex items-center justify-between text-[10px] uppercase tracking-wider text-neutral-400">
-                    <span>{def.format(def.min)}</span>
-                    <span className="font-mono text-neutral-500 tabular">
-                        {def.format(value)}
-                    </span>
-                    <span>{def.format(def.max)}</span>
-                </div>
                 {/* Baseline marker */}
-                <div className="relative mt-1 h-0">
+                <div className="relative h-0">
                     <div
-                        className="absolute -top-[22px] h-2 w-px bg-neutral-400"
+                        className="absolute -top-[10px] h-2 w-px bg-neutral-400/70"
                         style={{
                             left: `${((BASELINE[def.key] - def.min) / (def.max - def.min)) * 100}%`,
                         }}
@@ -182,6 +169,10 @@ function LeverCard({ def, value, onChange, highlighted, delta }) {
     );
 }
 
+/**
+ * Inline simulator rail — slides in from the right, no dark overlay.
+ * The dashboard compresses to make room via padding on the parent.
+ */
 export default function AssumptionsPanel({
     open,
     onClose,
@@ -211,7 +202,6 @@ export default function AssumptionsPanel({
         setLevers(SCENARIOS[key]);
     };
 
-    // Per-lever delta if only that lever moved (vs baseline)
     const leverDeltas = useMemo(() => {
         const out = {};
         LEVER_DEFS.forEach((d) => {
@@ -222,155 +212,150 @@ export default function AssumptionsPanel({
     }, [levers]);
 
     return (
-        <Sheet open={open} onOpenChange={(v) => !v && onClose?.()}>
-            <SheetContent
-                side="right"
-                className="w-[460px] p-0 sm:max-w-[460px] bg-white border-l border-neutral-200 flex flex-col"
-                data-testid="assumptions-sheet"
-            >
-                {/* Header */}
-                <div className="border-b border-neutral-100 px-6 pb-5 pt-6">
-                    <div className="flex items-center justify-between">
-                        <div className="text-[10px] uppercase tracking-[0.22em] text-neutral-500">
-                            Simulator
-                        </div>
-                        <button
-                            onClick={onClose}
-                            className="rounded-full p-1.5 text-neutral-500 hover:bg-neutral-100 hover:text-neutral-900"
-                            data-testid="close-panel-btn"
-                        >
-                            <X className="h-4 w-4" />
-                        </button>
+        <aside
+            aria-hidden={!open}
+            aria-label="Scenario simulator"
+            className={`fixed right-0 top-0 z-40 flex h-screen w-[360px] flex-col border-l border-neutral-200 bg-[#FBF8F1] shadow-[-14px_0_36px_-24px_rgba(17,24,39,0.14)] transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+                open ? "translate-x-0" : "translate-x-full pointer-events-none"
+            }`}
+            data-testid="assumptions-sheet"
+        >
+            {/* Header */}
+            <div className="border-b border-neutral-200/70 px-5 pb-4 pt-5">
+                <div className="flex items-center justify-between">
+                    <div className="text-[10px] uppercase tracking-[0.22em] text-ochre-700">
+                        Simulator
                     </div>
-                    <h2 className="mt-2 font-serif text-2xl tracking-tight text-neutral-900">
-                        Change the score
-                    </h2>
-                    <p className="mt-1 text-sm leading-relaxed text-neutral-500">
-                        Edit a few business levers and see the impact immediately.
-                    </p>
+                    <button
+                        onClick={onClose}
+                        className="rounded-full p-1.5 text-neutral-500 transition-colors hover:bg-white hover:text-neutral-900"
+                        data-testid="close-panel-btn"
+                        aria-label="Close simulator"
+                    >
+                        <X className="h-4 w-4" />
+                    </button>
+                </div>
+                <h2 className="mt-1.5 font-serif text-[22px] leading-tight tracking-tight text-neutral-900">
+                    Change the score
+                </h2>
+                <p className="mt-1 text-[12.5px] leading-relaxed text-neutral-500">
+                    Edit a few business levers and see the impact immediately.
+                </p>
 
-                    {/* Projection strip */}
-                    <div className="mt-5 grid grid-cols-2 gap-3 rounded-xl border border-neutral-200 bg-neutral-50/60 p-3">
-                        <div className="rounded-lg px-3 py-2">
-                            <div className="text-[10px] uppercase tracking-[0.18em] text-neutral-500">
-                                Current
-                            </div>
-                            <div className="mt-1 font-serif text-3xl tabular text-neutral-500">
-                                {current}
-                                <span className="text-base text-neutral-300">/100</span>
-                            </div>
+                {/* Score comparison — compact */}
+                <div className="mt-4 flex items-stretch gap-2 rounded-lg border border-neutral-200 bg-white p-2">
+                    <div className="flex-1 rounded-md px-2.5 py-1.5">
+                        <div className="text-[9px] uppercase tracking-[0.2em] text-neutral-400">
+                            Current
                         </div>
-                        <div className="rounded-lg bg-white px-3 py-2 shadow-[inset_0_0_0_1px_#D97706]">
-                            <div className="flex items-center justify-between">
-                                <div className="text-[10px] uppercase tracking-[0.18em] text-ochre-700">
-                                    Projected
-                                </div>
-                                <span
-                                    className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium ${
-                                        delta > 0
-                                            ? "bg-emerald-50 text-emerald-700"
-                                            : delta < 0
-                                              ? "bg-ochre-50 text-ochre-800"
-                                              : "bg-neutral-100 text-neutral-500"
-                                    }`}
-                                    data-testid="projected-delta"
-                                >
-                                    {delta > 0 ? "+" : ""}
-                                    {delta} pts
-                                </span>
+                        <div className="mt-0.5 font-serif text-[26px] leading-none tabular text-neutral-500">
+                            {current}
+                            <span className="text-[13px] text-neutral-300">/100</span>
+                        </div>
+                    </div>
+                    <div className="w-px self-stretch bg-neutral-200" />
+                    <div className="flex-1 rounded-md bg-ochre-50/60 px-2.5 py-1.5 ring-1 ring-inset ring-ochre-200">
+                        <div className="flex items-center justify-between">
+                            <div className="text-[9px] uppercase tracking-[0.2em] text-ochre-700">
+                                Projected
                             </div>
-                            <div
-                                className="mt-1 font-serif text-3xl tabular text-ochre-700"
-                                data-testid="projected-score"
+                            <span
+                                className={`inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 text-[10px] font-medium ${
+                                    delta > 0
+                                        ? "bg-emerald-100 text-emerald-700"
+                                        : delta < 0
+                                          ? "bg-white text-ochre-800 ring-1 ring-inset ring-ochre-200"
+                                          : "bg-white/60 text-neutral-500"
+                                }`}
+                                data-testid="projected-delta"
                             >
-                                {projected}
-                                <span className="text-base text-ochre-400">/100</span>
-                            </div>
+                                {delta > 0 ? "+" : ""}
+                                {delta} pts
+                            </span>
+                        </div>
+                        <div
+                            className="mt-0.5 font-serif text-[26px] leading-none tabular text-ochre-700"
+                            data-testid="projected-score"
+                        >
+                            {projected}
+                            <span className="text-[13px] text-ochre-400">/100</span>
                         </div>
                     </div>
                 </div>
+            </div>
 
-                {/* Scenario tabs */}
-                <div className="px-6 pt-4">
-                    <Tabs value={scenario} onValueChange={chooseScenario}>
-                        <TabsList
-                            className="w-full justify-start gap-1 rounded-lg bg-neutral-100 p-1"
-                            data-testid="scenario-tabs"
+            {/* Scenario tabs */}
+            <div className="px-5 pt-3">
+                <Tabs value={scenario} onValueChange={chooseScenario}>
+                    <TabsList
+                        className="w-full justify-start gap-1 rounded-lg bg-neutral-100/70 p-0.5"
+                        data-testid="scenario-tabs"
+                    >
+                        <TabsTrigger
+                            value="current"
+                            className="flex-1 text-[12px] data-[state=active]:bg-white"
+                            data-testid="scenario-current"
                         >
-                            <TabsTrigger
-                                value="current"
-                                className="flex-1 data-[state=active]:bg-white"
-                                data-testid="scenario-current"
-                            >
-                                Current
-                            </TabsTrigger>
-                            <TabsTrigger
-                                value="growth"
-                                className="flex-1 data-[state=active]:bg-white"
-                                data-testid="scenario-growth"
-                            >
-                                Growth plan
-                            </TabsTrigger>
-                            <TabsTrigger
-                                value="exit"
-                                className="flex-1 data-[state=active]:bg-white"
-                                data-testid="scenario-exit"
-                            >
-                                Exit plan
-                            </TabsTrigger>
-                        </TabsList>
-                    </Tabs>
-                </div>
+                            Current
+                        </TabsTrigger>
+                        <TabsTrigger
+                            value="growth"
+                            className="flex-1 text-[12px] data-[state=active]:bg-white"
+                            data-testid="scenario-growth"
+                        >
+                            Growth plan
+                        </TabsTrigger>
+                        <TabsTrigger
+                            value="exit"
+                            className="flex-1 text-[12px] data-[state=active]:bg-white"
+                            data-testid="scenario-exit"
+                        >
+                            Exit plan
+                        </TabsTrigger>
+                    </TabsList>
+                </Tabs>
+            </div>
 
-                {/* Levers */}
-                <div className="thin-scroll flex-1 space-y-4 overflow-y-auto px-6 pb-6 pt-5">
-                    {LEVER_DEFS.map((d) => (
-                        <LeverCard
-                            key={d.key}
-                            def={d}
-                            value={levers[d.key]}
-                            onChange={(v) =>
-                                setLevers({ ...levers, [d.key]: v })
-                            }
-                            highlighted={highlight === d.key}
-                            delta={leverDeltas[d.key]}
-                        />
-                    ))}
+            {/* Levers */}
+            <div className="thin-scroll flex-1 space-y-3 overflow-y-auto px-5 pb-4 pt-4">
+                {LEVER_DEFS.map((d) => (
+                    <LeverCard
+                        key={d.key}
+                        def={d}
+                        value={levers[d.key]}
+                        onChange={(v) => setLevers({ ...levers, [d.key]: v })}
+                        highlighted={highlight === d.key}
+                        delta={leverDeltas[d.key]}
+                    />
+                ))}
 
-                    <div className="rounded-lg border border-dashed border-neutral-200 p-4 text-xs leading-relaxed text-neutral-500">
-                        <Briefcase className="mr-2 inline h-3.5 w-3.5 text-neutral-400" />
-                        Projected outlook:{" "}
+                <div className="flex items-start gap-2 rounded-lg bg-white/70 px-3 py-2.5 text-[11px] leading-relaxed text-neutral-500 ring-1 ring-inset ring-neutral-200/80">
+                    <Info className="mt-0.5 h-3 w-3 flex-shrink-0 text-neutral-400" />
+                    <span>
+                        12-month outlook{" "}
                         <span className="font-medium text-neutral-900 tabular">
                             {outlook}/100
                         </span>{" "}
                         — moves with growth and margin.
-                    </div>
+                    </span>
                 </div>
+            </div>
 
-                {/* Sticky actions */}
-                <div className="flex items-center justify-between gap-3 border-t border-neutral-100 bg-white px-6 py-4">
-                    <Button
-                        variant="ghost"
-                        onClick={() => {
-                            resetLevers();
-                            setScenario("current");
-                        }}
-                        className="h-10 gap-2 rounded-full px-4 text-neutral-600 hover:bg-neutral-100"
-                        data-testid="reset-btn"
-                    >
-                        <RotateCcw className="h-3.5 w-3.5" />
-                        Reset to baseline
-                    </Button>
-                    <Button
-                        onClick={onClose}
-                        className="h-10 gap-2 rounded-full bg-neutral-900 px-5 text-white hover:bg-neutral-800"
-                        data-testid="apply-btn"
-                    >
-                        <Check className="h-4 w-4" />
-                        Apply scenario
-                    </Button>
-                </div>
-            </SheetContent>
-        </Sheet>
+            {/* Sticky bottom — Reset only (changes are live, no Apply) */}
+            <div className="border-t border-neutral-200/70 bg-[#FBF8F1] px-5 py-3">
+                <Button
+                    variant="ghost"
+                    onClick={() => {
+                        resetLevers();
+                        setScenario("current");
+                    }}
+                    className="h-9 w-full gap-2 rounded-lg border border-neutral-200 bg-white text-[12.5px] font-medium text-neutral-700 hover:bg-neutral-50"
+                    data-testid="reset-btn"
+                >
+                    <RotateCcw className="h-3.5 w-3.5" />
+                    Reset to baseline
+                </Button>
+            </div>
+        </aside>
     );
 }

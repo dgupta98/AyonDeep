@@ -138,7 +138,7 @@ export default function ScoreRevealScreen({ onContinue, onTryAssumptions }) {
                         className="text-sm text-neutral-600 underline decoration-neutral-300 underline-offset-4 transition-colors hover:text-ochre-700 hover:decoration-ochre-400"
                         data-testid="try-assumptions-link"
                     >
-                        Try different assumptions →
+                        Test scenarios →
                     </button>
                 </div>
             </main>
