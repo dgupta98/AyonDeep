@@ -59,7 +59,25 @@ const LEVER_DEFS = [
 function LeverCard({ def, value, onChange, highlighted, delta }) {
     const Icon = def.icon;
     const [focused, setFocused] = useState(false);
+    const [draft, setDraft] = useState(null); // raw text while editing
     const pct = ((value - def.min) / (def.max - def.min)) * 100;
+
+    const displayed =
+        draft !== null
+            ? draft
+            : def.unit === "$"
+              ? Math.round(value).toLocaleString("en-US")
+              : value;
+
+    const commitDraft = () => {
+        if (draft === null) return;
+        const raw = String(draft).replace(/[^\d.-]/g, "");
+        const n = Number(raw);
+        if (!Number.isNaN(n) && raw !== "") {
+            onChange(Math.max(def.min, Math.min(def.max, n)));
+        }
+        setDraft(null);
+    };
 
     return (
         <div
@@ -113,21 +131,18 @@ function LeverCard({ def, value, onChange, highlighted, delta }) {
                         <span className="text-neutral-400">$</span>
                     )}
                     <Input
-                        value={
-                            def.unit === "$"
-                                ? Math.round(value).toLocaleString("en-US")
-                                : value
-                        }
-                        onChange={(e) => {
-                            const raw = e.target.value.replace(/[^\d.-]/g, "");
-                            const n = Number(raw);
-                            if (!Number.isNaN(n)) {
-                                const clamped = Math.max(def.min, Math.min(def.max, n));
-                                onChange(clamped);
+                        value={displayed}
+                        onChange={(e) => setDraft(e.target.value)}
+                        onFocus={() => setFocused(true)}
+                        onBlur={() => {
+                            setFocused(false);
+                            commitDraft();
+                        }}
+                        onKeyDown={(e) => {
+                            if (e.key === "Enter") {
+                                e.currentTarget.blur();
                             }
                         }}
-                        onFocus={() => setFocused(true)}
-                        onBlur={() => setFocused(false)}
                         className="h-8 w-24 rounded-md border-neutral-200 text-right text-sm tabular focus-visible:ring-ochre-600"
                         data-testid={`lever-${def.key}-input`}
                     />
